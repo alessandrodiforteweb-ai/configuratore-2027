@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">Configuratore Preventivo & Detrazione Fiscale 2027</title>
+  <meta name="description" content="Configura l'intervento e calcola in tempo reale l'investimento stimato e il recupero fiscale IRPEF 2027 (50% Prima Casa / 36% Seconda Casa)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #0f766e;
+      --accent-rgb: 15, 118, 110;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --dark-panel: #0b1120;
+      --dark-card: #131c31;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --emerald: #10b981;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --shadow-card: 0 20px 45px -15px rgba(15, 23, 42, 0.07), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+      --shadow-dark: 0 28px 60px -15px rgba(11, 17, 32, 0.42);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 15% 0%, rgba(var(--accent-rgb), 0.11) 0px, transparent 52%),
+        radial-gradient(at 88% 8%, rgba(56, 189, 248, 0.08) 0px, transparent 45%),
+        radial-gradient(#cbd5e1 0.85px, transparent 0.85px);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Demo Top Ribbon */
+    .demo-banner {
+      display: none;
+      background: linear-gradient(90deg, #090e1a, #162038, #090e1a);
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      padding: 10px 18px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      letter-spacing: 0.01em;
+    }
+    .demo-banner span.pill {
+      display: inline-block;
+      background: rgba(var(--accent-rgb), 0.28);
+      border: 1px solid rgba(var(--accent-rgb), 0.6);
+      color: #5eead4;
+      font-weight: 700;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Top Glass Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    }
+    .nav-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .brand-crest {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #0f172a);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px -6px rgba(var(--accent-rgb), 0.55);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.06rem;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+    .brand-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      white-space: nowrap;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      flex: 1;
+    }
+
+    .hero-block {
+      max-width: 740px;
+      margin-bottom: 28px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.1);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-block h1 {
+      font-size: clamp(1.7rem, 3.3vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      color: #090e1a;
+      margin-bottom: 10px;
+    }
+    .hero-block p {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    /* Sector Pill Switcher */
+    .sector-nav {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+      gap: 4px;
+      margin-bottom: 26px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      flex-wrap: wrap;
+    }
+    .sector-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .sector-btn svg { width: 17px; height: 17px; opacity: 0.75; }
+    .sector-btn:hover { color: var(--text); }
+    .sector-btn.active {
+      background: var(--dark-panel);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(11, 17, 32, 0.2);
+    }
+    .sector-btn.active svg { opacity: 1; color: #5eead4; }
+
+    /* Two-Column Studio Grid */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.28fr 0.95fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Configurator Cards */
+    .config-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      margin-bottom: 18px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(var(--accent-rgb), 0.12);
+      color: var(--accent);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .section-head h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .section-head p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Selectable Option Cards */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 11px;
+    }
+    .choice-grid.vertical {
+      grid-template-columns: 1fr;
+    }
+    .choice-card {
+      position: relative;
+      text-align: left;
+      font-family: inherit;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .choice-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -8px rgba(15, 23, 42, 0.08);
+    }
+    .choice-card.selected {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.05), rgba(var(--accent-rgb), 0.02));
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+    }
+    .choice-body { flex: 1; }
+    .choice-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .choice-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text-secondary);
+    }
+    .choice-card.selected .choice-tag {
+      background: var(--accent);
+      color: #fff;
+    }
+    .choice-sub {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .radio-dot {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 1.8px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.15s ease;
+    }
+    .choice-card.selected .radio-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .radio-dot::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .choice-card.selected .radio-dot::after { opacity: 1; }
+
+    /* Slider Module */
+    .range-module {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .range-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+    .range-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .range-readout {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 13px;
+      flex-wrap: wrap;
+    }
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .preset-chip:hover, .preset-chip.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.06);
+    }
+
+    /* Right Sticky Financial Terminal */
+    .terminal-card {
+      position: sticky;
+      top: 88px;
+      background: var(--dark-panel);
+      color: #f8fafc;
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: var(--shadow-dark);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .terminal-card::before {
+      content: "";
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.38), transparent 70%);
+      pointer-events: none;
+    }
+    .term-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .term-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #94a3b8;
+    }
+    .priority-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+
+    .price-hero-label {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .price-hero-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: clamp(1.55rem, 2.5vw, 1.95rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    /* Visual Stacked Breakdown Bar */
+    .visual-bar-wrap {
+      margin: 18px 0 20px;
+    }
+    .bar-track {
+      height: 12px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      gap: 3px;
+    }
+    .bar-net {
+      height: 100%;
+      background: #38bdf8;
+      border-radius: 999px 0 0 999px;
+      transition: width 0.35s ease;
+    }
+    .bar-tax {
+      height: 100%;
+      background: #10b981;
+      border-radius: 0 999px 999px 0;
+      transition: width 0.35s ease;
+    }
+    .bar-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      margin-top: 8px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-net { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; }
+    .dot-tax { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+
+    /* Metrics Split */
+    .metrics-duo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .metric-box {
+      background: var(--dark-card);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+    .metric-lbl {
+      font-size: 0.73rem;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+    .metric-val.green { color: #34d399; }
+    .metric-val.cyan { color: #38bdf8; }
+    .metric-sub {
+      font-size: 0.71rem;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    .specs-list {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 13px;
+      padding: 13px 14px;
+      margin-bottom: 20px;
+      list-style: none;
+    }
+    .specs-list li {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .specs-list li:last-child { margin-bottom: 0; }
+    .specs-list svg {
+      width: 15px;
+      height: 15px;
+      color: #34d399;
+      flex-shrink: 0;
+    }
+
+    /* Lead Form inside Terminal */
+    .lead-box {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 18px;
+    }
+    .lead-box-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .lead-box-sub {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-bottom: 13px;
+    }
+    .input-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .input-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    @media (max-width: 480px) {
+      .input-row-2 { grid-template-columns: 1fr; }
+    }
+    .dark-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 11px 13px;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dark-input::placeholder { color: #64748b; }
+    .dark-input:focus {
+      border-color: #34d399;
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .cta-submit {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 24px -6px rgba(16, 185, 129, 0.45);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .cta-submit:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .cta-submit:active { transform: translateY(0); }
+    .cta-submit svg { width: 19px; height: 19px; flex-shrink: 0; }
+
+    .privacy-micro {
+      text-align: center;
+      font-size: 0.71rem;
+      color: #64748b;
+      margin-top: 10px;
+    }
+
+    /* Demo Preview Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(9, 14, 26, 0.76);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      max-width: 520px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+    }
+    .modal-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .modal-card h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .modal-card p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+    .wa-bubble {
+      background: #064e3b;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #ecfdf5;
+      white-space: pre-wrap;
+      margin-bottom: 18px;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .modal-cta {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 13px 18px;
+      border-radius: 12px;
+    }
+    .modal-close {
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 20px 24px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-banner" id="demo-ribbon">
+    <span class="pill">Anteprima Personalizzata</span>
+    Questo configuratore pre-qualifica i clienti sul Bonus 2027 e recapita la scheda tecnica direttamente sul vostro WhatsApp aziendale.
+  </div>
+
+  <header>
+    <div class="nav-container">
+      <div class="brand-lockup">
+        <div class="brand-crest" id="brand-initials">PS</div>
+        <div>
+          <div class="brand-title" id="brand-name">PreventivoSmart Studio</div>
+          <div class="brand-meta" id="brand-sub">Configuratore Tecnico &amp; Detrazioni Edilizie</div>
+        </div>
+      </div>
+      <div class="status-badge">
+        <span class="pulse-dot"></span>
+        <span>Legge di Bilancio 2027 • 50% / 36%</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero-block">
+      <div class="eyebrow">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span id="eyebrow-text">Simulazione Preliminare Immediata</span>
+      </div>
+      <h1 id="hero-title">Configura l'intervento e calcola il costo netto post-Bonus 2027</h1>
+      <p id="hero-subtitle">Seleziona le specifiche dell'immobile per visualizzare in tempo reale la fascia d'investimento chiavi in mano e il recupero IRPEF decennale.</p>
+    </div>
+
+    <div class="sector-nav" id="sector-switcher">
+      <button type="button" class="sector-btn active" data-sector="infissi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+        Serramenti &amp; Infissi
+      </button>
+      <button type="button" class="sector-btn" data-sector="fotovoltaico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        Fotovoltaico &amp; Accumulo
+      </button>
+      <button type="button" class="sector-btn" data-sector="ristrutturazione">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-10.5z"/></svg>
+        Ristrutturazione Interni
+      </button>
+    </div>
+
+    <div class="studio-grid">
+      <!-- COLONNA SINISTRA: CONFIGURATORE INTERATTIVO -->
+      <div class="config-stack">
+
+        <!-- Modulo 1: Regime Fiscale 2027 -->
+        <section class="panel-card">
+          <div class="section-head">
+            <div class="step-num">01</div>
+            <div>
+              <h2>Inquadramento Immobile &amp; Aliquota 2027</h2>
+              <p>La normativa differenzia il recupero IRPEF tra abitazione principale e altri immobili (plafond 96.000 €).</p>
+            </div>
+          </div>
+          <div class="choice-grid" id="prop-options">
+            <button type="button" class="choice-card selected" data-prop="Prima Casa (Proprietà)" data-tax="0.50">
+              <div class="choice-body">
+                <div class="choice-title">Abitazione Principale <span class="choice-tag">50%</span></div>
+                <span class="choice-sub">Immobile di proprietà adibito a prima casa (10 quote annuali)</span>
+              </div>
+              <div class="radio-dot"></div>
+            </button>
+            <button type="button" class="choice-card" data-prop="Seconda Casa / Altro" data-tax="0.36">
+              <div class="choice-body">
+                <div class="choice-title">Seconda Casa / Altro <span class="choice-tag">36%</span></div>
+                <span class="choice-sub">Immobili non principali, locati o a disposizione</span>
+              </div>
+              <div class="radio-dot"></div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Modulo 2: Dimensionamento & Gamma Tecnica -->
+        <section class="panel-card">
+          <div class="section-head">
+            <div class="step-num">02</div>
+            <div>
+              <h2 id="s2-title">Dimensionamento &amp; Soluzione Tecnica</h2>
+              <p id="s2-desc">Regola le quantità e scegli la tecnologia costruttiva per aggiornare il quadro economico.</p>
+            </div>
+          </div>
+
+          <div class="range-module">
+            <div class="range-top">
+              <span class="range-label" id="qty-label">Numero complessivo serramenti:</span>
+              <span class="range-readout" id="qty-display">6 infissi</span>
+            </div>
+            <input type="range" id="qty-slider" min="2" max="22" value="6" step="1" oninput="onSliderInput()" />
+            <div class="preset-row" id="preset-row"></div>
+          </div>
+
+          <div class="choice-grid vertical" id="tier-options"></div>
+        </section>
+
+        <!-- Modulo 3: Orizzonte Temporale -->
+        <section class="panel-card">
+          <div class="section-head">
+            <div class="step-num">03</div>
+            <div>
+              <h2>Pianificazione Cantiere &amp; Sopralluogo</h2>
+              <p>Indica la finestra temporale desiderata per verificare la disponibilità tecnica nella tua zona.</p>
+            </div>
+          </div>
+          <div class="choice-grid" id="urgency-options">
+            <button type="button" class="choice-card selected" data-urg="Entro 30-60 giorni" data-score="PRIORITÀ ALTA">
+              <div class="choice-body">
+                <div class="choice-title">Entro 30 – 60 giorni</div>
+                <span class="choice-sub">Intervento deciso, pronto per rilievo misure</span>
+              </div>
+              <div class="radio-dot"></div>
+            </button>
+            <button type="button" class="choice-card" data-urg="Tra 3 e 6 mesi" data-score="PIANIFICATO">
+              <div class="choice-body">
+                <div class="choice-title">Tra 3 e 6 mesi</div>
+                <span class="choice-sub">Confronto soluzioni per bloccare il listino</span>
+              </div>
+              <div class="radio-dot"></div>
+            </button>
+            <button type="button" class="choice-card" data-urg="Valutazione preliminare" data-score="ESPLORATIVO">
+              <div class="choice-body">
+                <div class="choice-title">Solo budget preliminare</div>
+                <span class="choice-sub">Stima informativa senza urgenza immediata</span>
+              </div>
+              <div class="radio-dot"></div>
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- COLONNA DESTRA: QUADRO FINANZIARIO LIVE & SBLOCCO PREVENTIVO -->
+      <aside class="terminal-card">
+        <div class="term-header">
+          <span class="term-title">Quadro Economico in Tempo Reale</span>
+          <span class="priority-chip" id="priority-badge">Bonus 50% Attivo</span>
+        </div>
+
+        <div class="price-hero-label">Fascia Investimento Chiavi in Mano</div>
+        <div class="price-hero-val" id="res-gross">€ 4.100 – € 5.500</div>
+
+        <div class="visual-bar-wrap">
+          <div class="bar-track">
+            <div class="bar-net" id="bar-net" style="width: 50%;"></div>
+            <div class="bar-tax" id="bar-tax" style="width: 50%;"></div>
+          </div>
+          <div class="bar-legend">
+            <span class="legend-item"><span class="dot-net"></span> Spesa netta effettiva</span>
+            <span class="legend-item"><span class="dot-tax"></span> Quota rimborsata IRPEF</span>
+          </div>
+        </div>
+
+        <div class="metrics-duo">
+          <div class="metric-box">
+            <div class="metric-lbl" id="res-tax-label">Recupero IRPEF (50%)</div>
+            <div class="metric-val green" id="res-tax-back">- € 2.400</div>
+            <div class="metric-sub" id="res-yearly">€ 240 / anno × 10 anni</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl">Costo Netto Reale</div>
+            <div class="metric-val cyan" id="res-net">~ € 2.400</div>
+            <div class="metric-sub">Al netto delle detrazioni</div>
+          </div>
+        </div>
+
+        <ul class="specs-list" id="specs-list"></ul>
+
+        <form class="lead-box" name="lead-qualificato" method="POST" data-netlify="true" onsubmit="submitLead(event)">
+          <input type="hidden" name="form-name" value="lead-qualificato" />
+          <input type="hidden" name="azienda_partner" id="f-brand" />
+          <input type="hidden" name="settore" id="f-sector" />
+          <input type="hidden" name="riepilogo_tecnico" id="f-summary" />
+          <input type="hidden" name="score_lead" id="f-score" />
+
+          <div class="lead-box-title">Richiedi Preventivo Esatto &amp; Verifica Tecnica</div>
+          <div class="lead-box-sub">Invia questa configurazione a <strong id="cta-brand-inline" style="color:#fff;">un nostro tecnico</strong> per confermare misure e disponibilità.</div>
+
+          <div class="input-stack">
+            <input type="text" id="user-name" name="nome" class="dark-input" placeholder="Nome e Cognome *" required />
+            <div class="input-row-2">
+              <input type="tel" id="user-phone" name="telefono" class="dark-input" placeholder="Cellulare / WhatsApp *" required />
+              <input type="text" id="user-city" name="comune" class="dark-input" placeholder="Comune immobile *" required />
+            </div>
+          </div>
+
+          <button type="submit" class="cta-submit" id="wa-submit-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            <span>Invia Scheda Tecnica &amp; Blocca Preventivo</span>
+          </button>
+          <div class="privacy-micro">Nessun impegno d'acquisto • Dati usati solo per la quotazione richiesta</div>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span id="footer-copy">PreventivoSmart Studio 2027 — Calcolo preliminare basato sulle aliquote fiscali vigenti.</span>
+      <span id="footer-b2b">Gestisci un'azienda di serramenti, fotovoltaico o edilizia? <a href="mailto:alessandro.diforte.web@gmail.com?subject=Richiesta%20Configuratore%20PreventivoSmart%202027">Richiedi una demo per il tuo sito →</a></span>
+    </div>
+  </footer>
+
+  <!-- Modal Anteprima Scheda WhatsApp (attiva in modalità demo=1) -->
+  <div class="modal-backdrop" id="demo-modal">
+    <div class="modal-card">
+      <span class="modal-tag">Simulazione Lato Azienda</span>
+      <h3>Ecco cosa ricevete su WhatsApp</h3>
+      <p>Ogni volta che un cliente completa il configuratore sul vostro sito, ricevete istantaneamente questa scheda già filtrata e qualificata:</p>
+      <div class="wa-bubble" id="modal-wa-preview"></div>
+      <div class="modal-actions">
+        <a id="modal-activate-link" href="#" class="modal-cta">Attiva Prova Gratuita 7 Giorni sul vostro sito →</a>
+        <button type="button" class="modal-close" onclick="document.getElementById('demo-modal').classList.remove('open')">Chiudi anteprima</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHECK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+    const SECTORS = {
+      infissi: {
+        label: "Serramenti & Infissi",
+        heroTitle: "Configura i nuovi serramenti e calcola il netto col Bonus 2027",
+        heroSub: "Stima trasparente comprensiva di posa certificata ad alta tenuta termica e recupero fiscale IRPEF su 10 annualità.",
+        s2Title: "Numero Aperture & Sistema Costruttivo",
+        s2Desc: "Tutti i profili rispettano i valori di trasmittanza termica richiesti per la pratica ENEA 2027.",
+        qtyLabel: "Finestre e porte-finestre da sostituire:",
+        min: 2, max: 22, def: 6, unit: "infissi",
+        presets: [
+          { label: "Bilocale (4)", val: 4 },
+          { label: "Trilocale (7)", val: 7 },
+          { label: "Quadrilocale (10)", val: 10 },
+          { label: "Villa (15)", val: 15 }
+        ],
+        specs: [
+          "Posa in opera qualificata ad alta efficienza termo-acustica",
+          "Vetrocamera basso-emissivo conforme zona climatica ENEA",
+          "Predisposizione documentazione per detrazione 50% / 36%"
+        ],
+        tiers: [
+          { name: "PVC Multicamera Isolamento Termico", tag: "BESTSELLER", sub: "Massimo abbattimento termico e acustico, zero manutenzione", minUnit: 680, maxUnit: 910 },
+          { name: "Alluminio a Taglio Termico Profilo Minimal", tag: "DESIGN", sub: "Sezioni ultra-sottili per +20% luce naturale e durata eterna", minUnit: 960, maxUnit: 1280 },
+          { name: "Sistema Ibrido Legno-Alluminio Architettonico", tag: "TOP GAMMA", sub: "Essenza in vero legno interno con scudo esterno in alluminio", minUnit: 1190, maxUnit: 1540 }
+        ]
+      },
+      fotovoltaico: {
+        label: "Fotovoltaico & Accumulo",
+        heroTitle: "Dimensiona l'impianto fotovoltaico e calcola il recupero 2027",
+        heroSub: "Quadro economico chiavi in mano con inverter ibrido, gestione connessione GSE e rientro fiscale in 10 quote.",
+        s2Title: "Potenza Impianto & Sistema di Accumulo",
+        s2Desc: "Moduli monocristallini ad alta resa garantiti 25 anni con monitoraggio app integrato.",
+        qtyLabel: "Potenza nominale dell'impianto:",
+        min: 3, max: 15, def: 6, unit: "kW",
+        presets: [
+          { label: "3 kW (Base)", val: 3 },
+          { label: "6 kW (Famiglia)", val: 6 },
+          { label: "9 kW (Pompa Calore)", val: 9 },
+          { label: "12 kW (Villa)", val: 12 }
+        ],
+        specs: [
+          "Moduli Tier-1 alta efficienza + Inverter Ibrido intelligente",
+          "Installazione certificata, quadri di protezione e pratica GSE",
+          "Detrazione fiscale 50% prima casa / 36% altri immobili inclusa"
+        ],
+        tiers: [
+          { name: "Impianto Smart Grid (Senza Batteria)", tag: "ESSENZIALE", sub: "Ottimale per autoconsumo diurno diretto e scambio in rete", minUnit: 1150, maxUnit: 1420 },
+          { name: "Fotovoltaico + Accumulo Litio 10 kWh", tag: "CONSIGLIATO", sub: "Copre fino all'80% del fabbisogno elettrico anche di notte", minUnit: 1740, maxUnit: 2120 },
+          { name: "Full-Electric + Accumulo 15 kWh & Backup", tag: "AUTONOMIA MAX", sub: "Continuità anti-blackout e predisposizione ricarica veicolo", minUnit: 2150, maxUnit: 2580 }
+        ]
+      },
+      ristrutturazione: {
+        label: "Ristrutturazione Interni",
+        heroTitle: "Stima il budget di ristrutturazione e la detrazione 2027",
+        heroSub: "Simulazione basata sui prezziari medi italiani chiavi in mano entro il massimale agevolabile di 96.000 €.",
+        s2Title: "Superficie & Profondità di Intervento",
+        s2Desc: "Include direzione tecnica, manodopera specializzata e dichiarazioni di conformità impianti.",
+        qtyLabel: "Superficie calpestabile oggetto di intervento:",
+        min: 25, max: 180, def: 80, unit: "mq",
+        presets: [
+          { label: "50 mq", val: 50 },
+          { label: "80 mq", val: 80 },
+          { label: "110 mq", val: 110 },
+          { label: "150 mq", val: 150 }
+        ],
+        specs: [
+          "Unico referente tecnico con cronoprogramma lavori definito",
+          "Certificazione impianti DM 37/08 e gestione pratiche edilizie",
+          "Verifica capienza plafond 96.000 € per recupero IRPEF 2027"
+        ],
+        tiers: [
+          { name: "Restyling Funzionale (Bagno, Pavimenti & Finiture)", tag: "LIGHT", sub: "Rinnovo estetico rapido senza demolizioni strutturali", minUnit: 430, maxUnit: 580 },
+          { name: "Ristrutturazione Integrale Chiavi in Mano", tag: "COMPLETA", sub: "Demolizioni, rifacimento impianti idrico/elettrico, bagni e porte", minUnit: 690, maxUnit: 930 },
+          { name: "Riqualificazione Premium + Efficienza Energetica", tag: "ARCHITECT", sub: "Impianto radiante, isolamento interno, domotica e finiture custom", minUnit: 990, maxUnit: 1320 }
+        ]
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const brandParam = params.get("brand");
+    const cityParam = params.get("city");
+    const waParam = params.get("wa") || "";
+    const colorParam = params.get("color");
+    const isDemo = params.get("demo") === "1";
+
+    let state = {
+      sector: SECTORS[params.get("sector")] ? params.get("sector") : "infissi",
+      propLabel: "Prima Casa (Proprietà)",
+      taxRate: 0.50,
+      qty: 6,
+      tierIndex: 0,
+      urgency: "Entro 30-60 giorni",
+      score: "PRIORITÀ ALTA",
+      grossMin: 0,
+      grossMax: 0,
+      taxBack: 0,
+      netMid: 0
+    };
+
+    function hexToRgbString(hex) {
+      const n = parseInt(hex, 16);
+      return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+    }
+
+    function applyBranding() {
+      if (colorParam && /^[0-9a-fA-F]{6}$/.test(colorParam)) {
+        document.documentElement.style.setProperty("--accent", "#" + colorParam);
+        document.documentElement.style.setProperty("--accent-rgb", hexToRgbString(colorParam));
+      }
+      if (isDemo) {
+        document.getElementById("demo-ribbon").style.display = "block";
+      }
+      if (brandParam) {
+        const cleanBrand = brandParam.trim();
+        const initials = cleanBrand.split(/\s+/).map(w => w[0]).join("").substring(0, 2).toUpperCase();
+        document.getElementById("brand-initials").textContent = initials || "AZ";
+        document.getElementById("brand-name").textContent = cleanBrand;
+        document.getElementById("brand-sub").textContent = cityParam
+          ? `Configuratore Preliminare • ${cityParam}`
+          : "Configuratore Preliminare & Sopralluoghi";
+        document.getElementById("eyebrow-text").textContent = cityParam
+          ? `${cleanBrand} • Operativo su ${cityParam} e provincia`
+          : `${cleanBrand} • Preventivazione Online`;
+        document.getElementById("cta-brand-inline").textContent = cleanBrand;
+        document.getElementById("footer-copy").textContent = `© 2027 ${cleanBrand}${cityParam ? " (" + cityParam + ")" : ""} — Simulazione indicativa soggetta a rilievo tecnico.`;
+        document.getElementById("footer-b2b").style.display = "none";
+        document.getElementById("sector-switcher").style.display = "none";
+        document.getElementById("page-title").textContent = `${cleanBrand} — Configuratore Preventivo 2027`;
+      }
+      if (cityParam) {
+        document.getElementById("user-city").value = cityParam;
+      }
+    }
+
+    function loadSector(secKey) {
+      state.sector = secKey;
+      const cfg = SECTORS[secKey];
+
+      document.querySelectorAll(".sector-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.sector === secKey);
+      });
+
+      document.getElementById("hero-title").textContent = cfg.heroTitle;
+      document.getElementById("hero-subtitle").textContent = cfg.heroSub;
+      document.getElementById("s2-title").textContent = cfg.s2Title;
+      document.getElementById("s2-desc").textContent = cfg.s2Desc;
+      document.getElementById("qty-label").textContent = cfg.qtyLabel;
+
+      const slider = document.getElementById("qty-slider");
+      slider.min = cfg.min;
+      slider.max = cfg.max;
+      slider.value = cfg.def;
+      state.qty = cfg.def;
+      state.tierIndex = 0;
+
+      // Render quick presets
+      const presetWrap = document.getElementById("preset-row");
+      presetWrap.innerHTML = "";
+      cfg.presets.forEach(p => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "preset-chip" + (p.val === state.qty ? " active" : "");
+        chip.textContent = p.label;
+        chip.onclick = () => {
+          slider.value = p.val;
+          onSliderInput();
+        };
+        presetWrap.appendChild(chip);
+      });
+
+      // Render tiers
+      const tierWrap = document.getElementById("tier-options");
+      tierWrap.innerHTML = "";
+      cfg.tiers.forEach((t, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "choice-card" + (idx === 0 ? " selected" : "");
+        card.innerHTML = `
+          <div class="choice-body">
+            <div class="choice-title">${t.name} <span class="choice-tag">${t.tag}</span></div>
+            <span class="choice-sub">${t.sub}</span>
+          </div>
+          <div class="radio-dot"></div>
+        `;
+        card.onclick = () => {
+          state.tierIndex = idx;
+          tierWrap.querySelectorAll(".choice-card").forEach((el, i) => el.classList.toggle("selected", i === idx));
+          recalc();
+        };
+        tierWrap.appendChild(card);
+      });
+
+      // Render specs
+      const specsEl = document.getElementById("specs-list");
+      specsEl.innerHTML = cfg.specs.map(s => `<li>${CHECK_SVG}<span>${s}</span></li>`).join("");
+
+      onSliderInput();
+    }
+
+    function onSliderInput() {
+      const cfg = SECTORS[state.sector];
+      state.qty = parseInt(document.getElementById("qty-slider").value, 10);
+      document.getElementById("qty-display").textContent = `${state.qty} ${cfg.unit}`;
+      document.querySelectorAll("#preset-row .preset-chip").forEach((chip, i) => {
+        chip.classList.toggle("active", cfg.presets[i] && cfg.presets[i].val === state.qty);
+      });
+      recalc();
+    }
+
+    function fmtEur(n) {
+      return "€ " + Math.round(n).toLocaleString("it-IT");
+    }
+
+    function recalc() {
+      const cfg = SECTORS[state.sector];
+      const tier = cfg.tiers[state.tierIndex];
+      state.grossMin = Math.round((state.qty * tier.minUnit) / 50) * 50;
+      state.grossMax = Math.round((state.qty * tier.maxUnit) / 50) * 50;
+      const mid = (state.grossMin + state.grossMax) / 2;
+      const eligible = Math.min(mid, 96000);
+      state.taxBack = Math.round(eligible * state.taxRate);
+      state.netMid = Math.round(mid - state.taxBack);
+
+      const pct = Math.round(state.taxRate * 100);
+      const taxShare = Math.min(65, Math.max(20, Math.round((state.taxBack / mid) * 100)));
+      const netShare = 100 - taxShare;
+
+      document.getElementById("res-gross").textContent = `${fmtEur(state.grossMin)} – ${fmtEur(state.grossMax)}`;
+      document.getElementById("res-tax-label").textContent = `Recupero IRPEF (${pct}%)`;
+      document.getElementById("res-tax-back").textContent = `- ${fmtEur(state.taxBack)}`;
+      document.getElementById("res-yearly").textContent = `${fmtEur(state.taxBack / 10)} / anno × 10 anni`;
+      document.getElementById("res-net").textContent = `~ ${fmtEur(state.netMid)}`;
+      document.getElementById("priority-badge").textContent = `Detrazione ${pct}% Attiva`;
+
+      document.getElementById("bar-net").style.width = netShare + "%";
+      document.getElementById("bar-tax").style.width = taxShare + "%";
+    }
+
+    function bindStaticCards() {
+      document.querySelectorAll("#prop-options .choice-card").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll("#prop-options .choice-card").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          state.propLabel = btn.dataset.prop;
+          state.taxRate = parseFloat(btn.dataset.tax);
+          recalc();
+        };
+      });
+
+      document.querySelectorAll("#urgency-options .choice-card").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll("#urgency-options .choice-card").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          state.urgency = btn.dataset.urg;
+          state.score = btn.dataset.score;
+        };
+      });
+
+      document.querySelectorAll(".sector-btn").forEach(btn => {
+        btn.onclick = () => loadSector(btn.dataset.sector);
+      });
+    }
+
+    function submitLead(e) {
+      e.preventDefault();
+      const name = document.getElementById("user-name").value.trim();
+      const phone = document.getElementById("user-phone").value.trim();
+      const city = document.getElementById("user-city").value.trim();
+      if (!name || !phone || !city) return;
+
+      const cfg = SECTORS[state.sector];
+      const tier = cfg.tiers[state.tierIndex];
+      const pct = Math.round(state.taxRate * 100) + "%";
+      const targetBrand = brandParam || "PreventivoSmart Studio";
+
+      const summary = [
+        `RICHIESTA PREVENTIVO QUALIFICATA [${state.score}]`,
+        `Azienda: ${targetBrand}`,
+        `Cliente: ${name} — Tel: ${phone}`,
+        `Comune immobile: ${city}`,
+        `Intervento: ${cfg.label} (${state.qty} ${cfg.unit})`,
+        `Soluzione: ${tier.name}`,
+        `Regime Fiscale 2027: ${state.propLabel} (${pct})`,
+        `Stima vista dal cliente: ${fmtEur(state.grossMin)} - ${fmtEur(state.grossMax)} (Netto ~${fmtEur(state.netMid)})`,
+        `Tempistica richiesta: ${state.urgency}`
+      ].join("\n");
+
+      document.getElementById("f-brand").value = targetBrand;
+      document.getElementById("f-sector").value = cfg.label;
+      document.getElementById("f-summary").value = summary;
+      document.getElementById("f-score").value = state.score;
+
+      const formData = new FormData(e.target);
+      fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(formData).toString()
+      }).catch(() => {});
+
+      const cleanWa = waParam.replace(/[^0-9]/g, "");
+      if (cleanWa) {
+        window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(summary)}`, "_blank");
+      } else if (isDemo) {
+        document.getElementById("modal-wa-preview").textContent = summary;
+        const mailSubj = encodeURIComponent(`Prova Gratuita 7 Giorni Configuratore - ${targetBrand}`);
+        const mailBody = encodeURIComponent(`Ciao Alessandro,\nabbiamo provato la demo del configuratore per ${targetBrand} e vorremmo testarlo gratuitamente per 7 giorni sul nostro sito.\n\nRicontattaci pure a questi riferimenti:\nReferente: \nTelefono: `);
+        document.getElementById("modal-activate-link").href = `mailto:alessandro.diforte.web@gmail.com?subject=${mailSubj}&body=${mailBody}`;
+        document.getElementById("demo-modal").classList.add("open");
+      } else {
+        const btn = document.getElementById("wa-submit-btn");
+        btn.style.background = "#1e293b";
+        btn.style.boxShadow = "none";
+        btn.innerHTML = "<span>Richiesta registrata — Ti ricontatteremo entro 24h</span>";
+      }
+    }
+
+    bindStaticCards();
+    applyBranding();
+    loadSector(state.sector);
+  </script>
+</body>
+</html>

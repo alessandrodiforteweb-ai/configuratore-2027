@@ -1094,15 +1094,30 @@
       }
     };
 
+    // LICENZE CLIENTI ATTIVE (Gestite solo da Alessandro — nessun parametro URL può sbloccare WhatsApp o togliere il blocco Demo senza una chiave valida e non scaduta qui dentro)
+    const AUTHORIZED_CLIENTS = {
+      // Esempio cliente attivo o in prova 7 giorni:
+      // "am-serramenti-pro": { brand: "AM Serramenti", city: "Brescia", sector: "infissi", wa: "393330000000", color: "0f766e", expires: "2027-12-31" }
+    };
+
     const params = new URLSearchParams(window.location.search);
-    const brandParam = params.get("brand");
-    const cityParam = params.get("city");
-    const waParam = params.get("wa") || "";
-    const colorParam = params.get("color");
-    const isDemo = params.get("demo") === "1";
+    const licenseKey = params.get("key") || "";
+    const licensedClient = AUTHORIZED_CLIENTS[licenseKey] || null;
+    const isLicenseActive = Boolean(
+      licensedClient && (!licensedClient.expires || new Date() <= new Date(licensedClient.expires + "T23:59:59"))
+    );
+
+    const brandParam = isLicenseActive ? licensedClient.brand : params.get("brand");
+    const cityParam = isLicenseActive ? licensedClient.city : params.get("city");
+    const waParam = isLicenseActive ? licensedClient.wa : "";
+    const colorParam = isLicenseActive ? licensedClient.color : params.get("color");
+    // Qualsiasi link aziendale SENZA licenza attiva è forzatamente bloccato in Modalità Demo (nessuno può usarlo gratis togliendo ?demo=1 dall'URL)
+    const isDemo = Boolean(!isLicenseActive && brandParam);
 
     let state = {
-      sector: SECTORS[params.get("sector")] ? params.get("sector") : "infissi",
+      sector: isLicenseActive && SECTORS[licensedClient.sector]
+        ? licensedClient.sector
+        : (SECTORS[params.get("sector")] ? params.get("sector") : "infissi"),
       propLabel: "Prima Casa (Proprietà)",
       taxRate: 0.50,
       qty: 6,

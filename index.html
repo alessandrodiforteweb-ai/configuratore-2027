@@ -1126,8 +1126,14 @@
 
     // LICENZE CLIENTI ATTIVE (Gestite solo da Alessandro — nessun parametro URL può sbloccare WhatsApp o togliere il blocco Demo senza una chiave valida e non scaduta qui dentro)
     const AUTHORIZED_CLIENTS = {
-      // Esempio cliente attivo o in prova 7 giorni:
-      // "am-serramenti-pro": { brand: "AM Serramenti", city: "Brescia", sector: "infissi", wa: "393330000000", color: "0f766e", expires: "2027-12-31" }
+      "esempio-cliente-attivo": {
+        brand: "Serramenti Rossi Srl",
+        city: "Milano",
+        sector: "infissi",
+        wa: "390000000000",
+        color: "1d4ed8",
+        expires: "2027-12-31"
+      }
     };
 
     const params = new URLSearchParams(window.location.search);
@@ -1371,7 +1377,7 @@
         document.getElementById("demo-modal").classList.add("open");
       } else {
         // Anche in modalità pubblica (es. traffico TikTok/Google) invia la richiesta di preventivo direttamente alla tua Gmail
-        fetch("https://formsubmit.co/ajax/alessandro.diforte.web@gmail.com", {
+        fetch("https://formsubmit.co/ajax/79436fb7df498063a59aa91fd43233bd", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({
@@ -1421,7 +1427,7 @@
       btn.disabled = true;
       btn.textContent = "Invio richiesta in corso...";
 
-      fetch("https://formsubmit.co/ajax/alessandro.diforte.web@gmail.com", {
+      fetch("https://formsubmit.co/ajax/79436fb7df498063a59aa91fd43233bd", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({

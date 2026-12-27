@@ -995,20 +995,50 @@
   <footer>
     <div class="footer-inner">
       <span id="footer-copy">PreventivoSmart Studio 2027 — Calcolo preliminare basato sulle aliquote fiscali vigenti.</span>
-      <span id="footer-b2b">Gestisci un'azienda di serramenti, fotovoltaico o edilizia? <a href="mailto:alessandro.diforte.web@gmail.com?subject=Richiesta%20Configuratore%20PreventivoSmart%202027">Richiedi una demo per il tuo sito →</a></span>
+      <span id="footer-b2b">Gestisci un'azienda di serramenti, fotovoltaico o edilizia? <a href="#" onclick="openTrialFormOnly(event)">Richiedi una demo per il tuo sito →</a></span>
     </div>
   </footer>
 
-  <!-- Modal Anteprima Scheda WhatsApp (attiva in modalità demo=1) -->
+  <!-- Modal Anteprima Scheda WhatsApp + Modulo Attivazione Prova 7 Giorni -->
   <div class="modal-backdrop" id="demo-modal">
     <div class="modal-card">
-      <span class="modal-tag">Simulazione Lato Azienda</span>
-      <h3>Ecco cosa ricevete su WhatsApp</h3>
-      <p>Ogni volta che un cliente completa il configuratore sul vostro sito, ricevete istantaneamente questa scheda già filtrata e qualificata:</p>
-      <div class="wa-bubble" id="modal-wa-preview"></div>
-      <div class="modal-actions">
-        <a id="modal-activate-link" href="#" class="modal-cta">Attiva Prova Gratuita 7 Giorni sul vostro sito →</a>
-        <button type="button" class="modal-close" onclick="document.getElementById('demo-modal').classList.remove('open')">Chiudi anteprima</button>
+      <!-- Vista 1: Anteprima Scheda WhatsApp -->
+      <div id="modal-step-preview">
+        <span class="modal-tag">Simulazione Lato Azienda</span>
+        <h3>Ecco cosa ricevete su WhatsApp</h3>
+        <p>Ogni volta che un cliente completa il configuratore sul vostro sito, ricevete istantaneamente questa scheda già filtrata e qualificata:</p>
+        <div class="wa-bubble" id="modal-wa-preview"></div>
+        <div class="modal-actions">
+          <button type="button" class="modal-cta" style="border:none;cursor:pointer;font-family:inherit;width:100%;" onclick="showTrialActivationStep()">Attiva Prova Gratuita 7 Giorni sul vostro sito →</button>
+          <button type="button" class="modal-close" onclick="closeDemoModal()">Chiudi anteprima</button>
+        </div>
+      </div>
+
+      <!-- Vista 2: Modulo Diretto Richiesta Attivazione 7 Giorni -->
+      <div id="modal-step-form" style="display:none;">
+        <span class="modal-tag">7 Giorni Gratis • Zero Anticipo</span>
+        <h3 id="trial-form-title">Attiva Prova Gratuita sul vostro sito</h3>
+        <p>Inserite il WhatsApp aziendale a cui collegare le richieste e la vostra email: vi inviamo il configuratore sbloccato entro 24h.</p>
+        <form onsubmit="submitTrialRequest(event)" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+          <input type="text" id="t-company" class="dark-input" placeholder="Nome Azienda *" required />
+          <input type="tel" id="t-whatsapp" class="dark-input" placeholder="Numero WhatsApp dove ricevere i clienti *" required />
+          <input type="email" id="t-email" class="dark-input" placeholder="Email aziendale *" required />
+          <input type="text" id="t-website" class="dark-input" placeholder="Sito web aziendale (es. www.nomesito.it)" />
+          <button type="submit" id="t-submit-btn" class="modal-cta" style="border:none;cursor:pointer;font-family:inherit;width:100%;margin-top:4px;">Conferma Attivazione Gratuita 7 Giorni →</button>
+        </form>
+        <button type="button" class="modal-close" style="width:100%;" onclick="closeDemoModal()">Annulla</button>
+      </div>
+
+      <!-- Vista 3: Conferma Invio Completato -->
+      <div id="modal-step-done" style="display:none;text-align:center;padding:8px 0;">
+        <span class="modal-tag">Richiesta Inviata</span>
+        <h3>Attivazione presa in carico!</h3>
+        <p style="margin-bottom:16px;">Abbiamo ricevuto i dati della vostra azienda. Entro 24 ore lavorative riceverete via email il link ufficiale sbloccato collegato al vostro WhatsApp per i 7 giorni di prova gratuita.</p>
+        <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;font-size:0.8rem;color:#cbd5e1;margin-bottom:16px;">
+          Referente diretto: <strong style="color:#fff;">Alessandro Di Forte</strong><br />
+          <span style="color:#34d399;font-family:'JetBrains Mono',monospace;">alessandro.diforte.web@gmail.com</span>
+        </div>
+        <button type="button" class="modal-cta" style="border:none;cursor:pointer;font-family:inherit;width:100%;" onclick="closeDemoModal()">Perfetto, torna al configuratore</button>
       </div>
     </div>
   </div>
@@ -1335,16 +1365,79 @@
         window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(summary)}`, "_blank");
       } else if (isDemo) {
         document.getElementById("modal-wa-preview").textContent = summary;
-        const mailSubj = encodeURIComponent(`Prova Gratuita 7 Giorni Configuratore - ${targetBrand}`);
-        const mailBody = encodeURIComponent(`Ciao Alessandro,\nabbiamo provato la demo del configuratore per ${targetBrand} e vorremmo testarlo gratuitamente per 7 giorni sul nostro sito.\n\nRicontattaci pure a questi riferimenti:\nReferente: \nTelefono: `);
-        document.getElementById("modal-activate-link").href = `mailto:alessandro.diforte.web@gmail.com?subject=${mailSubj}&body=${mailBody}`;
+        document.getElementById("modal-step-preview").style.display = "block";
+        document.getElementById("modal-step-form").style.display = "none";
+        document.getElementById("modal-step-done").style.display = "none";
         document.getElementById("demo-modal").classList.add("open");
       } else {
+        // Anche in modalità pubblica (es. traffico TikTok/Google) invia la richiesta di preventivo direttamente alla tua Gmail
+        fetch("https://formsubmit.co/ajax/alessandro.diforte.web@gmail.com", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            _subject: `Nuovo Lead Proprietario Casa (${city}) - ${cfg.label}`,
+            nome_cliente: name,
+            telefono: phone,
+            comune: city,
+            dettagli: summary
+          })
+        }).catch(() => {});
         const btn = document.getElementById("wa-submit-btn");
         btn.style.background = "#1e293b";
         btn.style.boxShadow = "none";
         btn.innerHTML = "<span>Richiesta registrata — Ti ricontatteremo entro 24h</span>";
       }
+    }
+
+    function closeDemoModal() {
+      document.getElementById("demo-modal").classList.remove("open");
+    }
+
+    function showTrialActivationStep() {
+      const targetBrand = brandParam || "";
+      document.getElementById("t-company").value = targetBrand;
+      document.getElementById("trial-form-title").textContent = targetBrand
+        ? `Attiva Prova 7 Giorni per ${targetBrand}`
+        : "Attiva Prova Gratuita sul vostro sito";
+      document.getElementById("modal-step-preview").style.display = "none";
+      document.getElementById("modal-step-form").style.display = "block";
+      document.getElementById("modal-step-done").style.display = "none";
+    }
+
+    function openTrialFormOnly(e) {
+      if (e) e.preventDefault();
+      showTrialActivationStep();
+      document.getElementById("demo-modal").classList.add("open");
+    }
+
+    function submitTrialRequest(e) {
+      e.preventDefault();
+      const company = document.getElementById("t-company").value.trim();
+      const whatsapp = document.getElementById("t-whatsapp").value.trim();
+      const email = document.getElementById("t-email").value.trim();
+      const website = document.getElementById("t-website").value.trim();
+      const btn = document.getElementById("t-submit-btn");
+
+      btn.disabled = true;
+      btn.textContent = "Invio richiesta in corso...";
+
+      fetch("https://formsubmit.co/ajax/alessandro.diforte.web@gmail.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          _subject: `RICHIESTA PROVA 7 GIORNI: ${company}`,
+          azienda: company,
+          whatsapp_da_collegare: whatsapp,
+          email_aziendale: email,
+          sito_web: website || "Non specificato",
+          settore: SECTORS[state.sector].label
+        })
+      }).finally(() => {
+        btn.disabled = false;
+        btn.textContent = "Conferma Attivazione Gratuita 7 Giorni →";
+        document.getElementById("modal-step-form").style.display = "none";
+        document.getElementById("modal-step-done").style.display = "block";
+      });
     }
 
     bindStaticCards();

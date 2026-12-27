@@ -230,9 +230,82 @@
       gap: 28px;
       align-items: start;
     }
+    /* Mobile Native App Polish */
+    .mobile-sticky-bar {
+      display: none;
+    }
     @media (max-width: 960px) {
       .studio-grid {
         grid-template-columns: 1fr;
+      }
+      .terminal-card {
+        position: static;
+      }
+      main {
+        padding: 20px 14px 96px;
+      }
+      .panel-card {
+        padding: 18px 16px;
+      }
+      .nav-container {
+        padding: 11px 14px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .status-badge {
+        font-size: 0.7rem;
+        padding: 4px 10px;
+      }
+      .choice-title {
+        flex-wrap: wrap;
+      }
+      .metrics-duo {
+        grid-template-columns: 1fr 1fr;
+      }
+      /* Evita lo zoom automatico di Safari su iPhone quando tocchi un campo testo */
+      .dark-input {
+        font-size: 16px;
+      }
+      .mobile-sticky-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        background: rgba(11, 17, 32, 0.96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 11px 16px calc(11px + env(safe-area-inset-bottom));
+        color: #fff;
+        box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.25);
+      }
+      .mob-price-lbl {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        display: block;
+      }
+      .mob-price-val {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #34d399;
+      }
+      .mob-jump-btn {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
       }
     }
 
@@ -932,7 +1005,7 @@
       </div>
 
       <!-- COLONNA DESTRA: QUADRO FINANZIARIO LIVE & SBLOCCO PREVENTIVO -->
-      <aside class="terminal-card">
+      <aside class="terminal-card" id="terminal-section">
         <div class="term-header">
           <span class="term-title">Quadro Economico in Tempo Reale</span>
           <span class="priority-chip" id="priority-badge">Bonus 50% Attivo</span>
@@ -994,6 +1067,15 @@
       </aside>
     </div>
   </main>
+
+  <!-- Barra Live Fissa su Smartphone -->
+  <div class="mobile-sticky-bar" id="mobile-bar">
+    <div>
+      <span class="mob-price-lbl">Costo Netto Post-Bonus 2027</span>
+      <span class="mob-price-val" id="mob-net-val">~ € 2.400</span>
+    </div>
+    <button type="button" class="mob-jump-btn" onclick="document.getElementById('terminal-section').scrollIntoView({behavior:'smooth'})">Blocca Preventivo ↓</button>
+  </div>
 
   <footer>
     <div class="footer-inner">
@@ -1328,6 +1410,8 @@
       document.getElementById("res-tax-back").textContent = `- ${fmtEur(state.taxBack)}`;
       document.getElementById("res-yearly").textContent = `${fmtEur(state.taxBack / 10)} / anno × 10 anni`;
       document.getElementById("res-net").textContent = `~ ${fmtEur(state.netMid)}`;
+      const mobNet = document.getElementById("mob-net-val");
+      if (mobNet) mobNet.textContent = `~ ${fmtEur(state.netMid)} (Bonus ${pct}%)`;
       document.getElementById("priority-badge").textContent = `Detrazione ${pct}% Attiva`;
 
       document.getElementById("bar-net").style.width = netShare + "%";
